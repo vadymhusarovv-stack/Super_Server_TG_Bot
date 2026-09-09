@@ -30,7 +30,6 @@ def get_server_status():
 
 @bot.message_handler(commands=['start'])
 def send_welcome(message):
-    # Постійна зручна клавіатура внизу
     reply_markup = types.ReplyKeyboardMarkup(resize_keyboard=True)
     reply_markup.add("🔌 IP Сервера", "👥 Онлайн Гравці")
     reply_markup.add("📜 Кастомні крафти", "🛡️ Стан Терміналу")
