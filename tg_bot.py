@@ -30,15 +30,58 @@ def get_server_status():
 
 @bot.message_handler(commands=['start'])
 def send_welcome(message):
+    inline_markup = types.InlineKeyboardMarkup(row_width=2)
+    btn_site = types.InlineKeyboardButton("🌐 Сайт (GitHub)", url="https://github.com/vadymhusarovv-stack/Super_Server_Site")
+    btn_ip = types.InlineKeyboardButton("🔌 Отримати IP", callback_data="get_ip")
+    btn_recipes = types.InlineKeyboardButton("📜 Кастомні крафти", callback_data="get_recipes")
+    btn_status = types.InlineKeyboardButton("🛡️ Стан Терміналу", callback_data="system_status")
+    
+    inline_markup.add(btn_site)
+    inline_markup.add(btn_ip, btn_recipes)
+    inline_markup.add(btn_status)
+
     reply_markup = types.ReplyKeyboardMarkup(resize_keyboard=True)
     reply_markup.add("🔌 IP Сервера", "👥 Онлайн Гравці")
     reply_markup.add("📜 Кастомні крафти", "🛡️ Стан Терміналу")
 
     welcome_text = (
         "⚙️ **Термінал Організації «Світ» активовано.**\n"
-        "Оберіть потрібний протокол у меню нижче:"
+        "Введіть протокол доступу або скористайтеся швидкими кнопками нижче:"
     )
-    bot.send_message(message.chat.id, welcome_text, reply_markup=reply_markup, parse_mode="Markdown")
+    
+    bot.send_message(message.chat.id, welcome_text, reply_markup=inline_markup, parse_mode="Markdown")
+    bot.send_message(message.chat.id, "📱 _Панель швидкого доступу активовано._", reply_markup=reply_markup, parse_mode="Markdown")
+
+
+@bot.callback_query_handler(func=lambda call: True)
+def callback_listener(call):
+    if call.data == "get_ip":
+        ip_text = (
+            f"🎮 **Дані для підключення:**\n\n"
+            f"📍 **IP:** `{SERVER_IP}` *(клацни для копіювання)*\n"
+            f"⚙️ **Версія:** `{SERVER_VERSION}`"
+        )
+        bot.send_message(call.message.chat.id, ip_text, parse_mode="Markdown")
+        bot.answer_callback_query(call.id) 
+        
+    elif call.data == "get_recipes":
+        recipes_text = (
+            "📜 **База даних CustomRecipes:**\n\n"
+            "Усі кастомні крафти доступні безпосередньо у грі через книгу рецептів (v1.21.10)!"
+        )
+        bot.send_message(call.message.chat.id, recipes_text, parse_mode="Markdown")
+        bot.answer_callback_query(call.id)
+        
+    elif call.data == "system_status":
+        status_text = (
+            "🛡️ **СТАТУС СИСТЕМ БЕЗПЕКИ:**\n\n"
+            f"{get_server_status()}\n"
+            "🟢 Модуль резервного копіювання: **АКТИВНИЙ**\n"
+            "🔴 Склад Віталія: **⚠️ ЗАГРОЗА ПРОРИВУ**"
+        )
+        bot.send_message(call.message.chat.id, status_text, parse_mode="Markdown")
+        bot.answer_callback_query(call.id)
+
 
 @bot.message_handler(func=lambda message: True)
 def handle_messages(message):
